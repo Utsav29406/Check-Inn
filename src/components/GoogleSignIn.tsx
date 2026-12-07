@@ -94,9 +94,10 @@ export function GoogleSignIn({
           google.accounts.id.initialize({
             client_id: clientId,
             callback: ({ credential }: { credential: string }) => onCredential(credential),
-            // Google's account window opens over the app. Not use_fedcm_for_button: current Chrome refuses the FedCM
-            // mode Google's script asks for ("button"), and the tap then does nothing at all.
+            // Google's account window opens over the app. FedCM is switched off (Google's script now turns it on by
+            // default): current Chrome refuses the FedCM mode the script asks for ("button"), so the tap did nothing.
             ux_mode: "popup",
+            use_fedcm_for_button: false,
             itp_support: true,
           });
           gisReady = true;
