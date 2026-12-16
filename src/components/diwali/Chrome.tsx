@@ -31,7 +31,7 @@ export function DiwaliBanner({ festival }: { festival: Festival }) {
 /** Reminds whoever opened the preview link that only their browser sees the theme. */
 export function PreviewPill() {
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-60 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-ink/90 py-1.5 pr-1.5 pl-3 text-xs text-white shadow-xl backdrop-blur md:bottom-6">
+    <div className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] left-1/2 z-60 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-ink/90 py-1.5 pr-1.5 pl-3 text-xs text-white shadow-xl backdrop-blur md:bottom-6">
       <Diya className="h-5 w-5" />
       <span>
         <b>Diwali preview</b> · only you see this

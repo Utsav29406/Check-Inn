@@ -43,29 +43,31 @@ export function BookingPanel(form: Props) {
 
   return (
     <>
-      {/* Android: the fee and a Material "Book a table" button. iPhone: a glass bar floating above the bottom edge. */}
-      <div
-        className={[
-          "fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-black/5 bg-cream/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden",
-          "android:justify-between",
-          "ios:inset-x-4 ios:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] ios:gap-3 ios:rounded-full ios:border-0 ios:bg-white/70 ios:py-1.5 ios:pr-1.5 ios:pl-5 ios:shadow-[0_10px_30px_-8px_rgba(0,0,0,.25),inset_0_0_0_.5px_rgba(255,255,255,.7),0_0_0_.5px_rgba(0,0,0,.08)] ios:backdrop-blur-xl ios:backdrop-saturate-[1.8]",
-        ].join(" ")}
-      >
-        <p className="text-xs text-muted">
-          Booking fee
-          <span className="block">
-            <b className="text-base text-ink">{inr(form.restaurant.fee)}</b> / guest
-          </span>
-        </p>
-        <button
-          ref={opener}
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-brand-600 py-3.5 font-semibold text-white active:scale-[.98] android:flex-none android:rounded-2xl android:px-5 android:py-4 android:font-medium android:shadow-[0_3px_8px_rgba(6,31,25,.3)] ios:rounded-full ios:py-4"
+      {/* Floats above the bottom edge and rises in as the tab bar sinks away. Android: the fee and a Material button. iPhone: a frosted glass capsule. */}
+      <div className="bar-rise pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-cream/0 to-cream to-70% ios:to-cream/92" />
+        <div
+          className={[
+            "pointer-events-auto relative mx-3 mb-[calc(1rem+env(safe-area-inset-bottom))] flex h-18 items-center justify-between gap-4 rounded-[28px] bg-white pr-2.5 pl-5 shadow-[0_6px_16px_rgba(6,31,25,.18),0_1px_3px_rgba(6,31,25,.12)]",
+            "ios:mx-4 ios:mb-[calc(1.5rem+env(safe-area-inset-bottom))] ios:h-16 ios:gap-3 ios:rounded-full ios:bg-white/88 ios:pr-1.5 ios:pl-5.5 ios:shadow-[0_12px_32px_-10px_rgba(6,31,25,.35),0_0_0_.5px_rgba(0,0,0,.08),inset_0_0_0_.5px_rgba(255,255,255,.8)] ios:backdrop-blur-xl ios:backdrop-saturate-[1.8]",
+          ].join(" ")}
         >
-          <CalendarDays className="hidden h-5 w-5 android:block" />
-          Book a table
-        </button>
+          <p className="text-xs text-muted">
+            Booking fee
+            <span className="block">
+              <b className="text-base text-ink">{inr(form.restaurant.fee)}</b> / guest
+            </span>
+          </p>
+          <button
+            ref={opener}
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex h-13 items-center justify-center gap-2.5 rounded-[18px] bg-brand-600 px-5 font-medium text-white shadow-[0_3px_8px_rgba(6,31,25,.3)] transition-transform active:scale-[.97] ios:flex-1 ios:rounded-full ios:text-[17px] ios:font-semibold ios:shadow-none"
+          >
+            <CalendarDays className="h-5 w-5 ios:hidden" />
+            Book a table
+          </button>
+        </div>
       </div>
       <div
         onClick={() => setOpen(false)}
