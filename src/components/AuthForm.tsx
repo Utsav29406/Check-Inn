@@ -42,7 +42,7 @@ export function AuthForm({ mode, next, start = 3 }: { mode: "login" | "signup"; 
         className={field}
         style={stagger(i++)}
       />
-      {state?.error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{state.error}</p>}
+      {state?.error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{state.error}</p>}
       <button
         disabled={pending}
         style={stagger(i++)}

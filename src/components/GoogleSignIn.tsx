@@ -40,9 +40,13 @@ function loadGis(): Promise<Gis> {
 let gisReady = false;
 let onCredential: (credential: string) => void = () => {};
 
-/** Opened from the home-screen icon (the installed app), not in a browser tab. */
+/**
+ * Opened from the home-screen icon (the installed app), not in a browser tab. Not on iPhone: there Google's page
+ * opens inside the app and comes back to it, while Google's pop-up window opens blank and never hands sign-in back.
+ */
 const installedApp = () =>
-  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  document.documentElement.dataset.os !== "ios" &&
+  (window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 /**
  * "Continue with Google". In a browser tab it goes to Google's sign-in page and back (`href`). In the installed app

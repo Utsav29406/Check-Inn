@@ -109,14 +109,19 @@ export async function googleButtonSignIn(credential: string, next: string): Prom
     console.error("Google button sign-in failed:", e);
     return { error: "Google sign-in didn't work. Please try again, or use your email instead." };
   }
-  const userId = await findOrCreateGoogleUser(profile);
-  await createSession(userId);
-  // Sign-in alert to the account's email (the user's own address, which may differ from the Google one if linked).
-  const [u] = await query<{ name: string; email: string }>("SELECT name, email FROM users WHERE id = $1", [userId]);
-  if (u) {
-    await setWelcome("google", u.name);
-    const where = await requestSummary();
-    after(() => sendSignInAlert({ to: u.email, name: u.name, method: "Continue with Google", ...where }));
+  try {
+    const userId = await findOrCreateGoogleUser(profile);
+    await createSession(userId);
+    // Sign-in alert to the account's email (the user's own address, which may differ from the Google one if linked).
+    const [u] = await query<{ name: string; email: string }>("SELECT name, email FROM users WHERE id = $1", [userId]);
+    if (u) {
+      await setWelcome("google", u.name);
+      const where = await requestSummary();
+      after(() => sendSignInAlert({ to: u.email, name: u.name, method: "Continue with Google", ...where }));
+    }
+  } catch (e) {
+    console.error("Google button sign-in failed:", e);
+    return { error: "Google sign-in didn't work. Please try again, or use your email instead." };
   }
   redirect(safeNext(next));
 }
