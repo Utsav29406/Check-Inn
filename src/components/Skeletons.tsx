@@ -20,7 +20,7 @@ export function PageSkeleton() {
   );
 }
 
-/** The restaurants list: search row, filter chips and restaurant cards. */
+/** The restaurants list: search row and filter chips, with a bobbing serving dome where the cards will be dealt. */
 export function ListSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 md:py-10" aria-busy="true" aria-label="Loading restaurants">
@@ -30,14 +30,19 @@ export function ListSkeleton() {
           <div key={i} className={`${block} h-8 w-24 shrink-0 rounded-full`} />
         ))}
       </div>
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i}>
-            <div className={`${block} aspect-[4/3]`} />
-            <div className={`${block} mt-3 h-5 w-2/3`} />
-            <div className={`${block} mt-2 h-4 w-1/2`} />
-          </div>
-        ))}
+      <div className="grid place-items-center gap-3 py-20 text-sm text-muted md:py-28">
+        <svg viewBox="0 0 86 72" className="dome-loader h-16 w-20" aria-hidden="true">
+          {[30, 41, 52].map((x, i) => (
+            <rect key={x} x={x} y={i === 1 ? 0 : 2} width="3" height="12" rx="2" fill="#bb9d5e" className="dome-steam" style={{ animationDelay: `${i * 0.4}s` }} />
+          ))}
+          <g transform="translate(0 2)">
+            <path d="M11 64a32 32 0 0 1 64 0z" fill="#d6bf8a" />
+            <path d="M19 56a24 24 0 0 1 16-20" stroke="#fff" strokeWidth="3" fill="none" opacity=".55" strokeLinecap="round" />
+            <rect x="7" y="62" width="72" height="6" rx="3" fill="#bb9d5e" />
+            <circle cx="43" cy="30" r="4.5" fill="#bb9d5e" />
+          </g>
+        </svg>
+        Finding tables near you…
       </div>
     </div>
   );

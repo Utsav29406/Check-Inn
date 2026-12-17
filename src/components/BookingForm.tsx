@@ -124,10 +124,10 @@ export function BookingForm({ restaurant, slots, dates, memberExtra, user, coupo
         pay={(body) => payBooking(upi.code, body)}
         success="Your table is confirmed!"
         onDone={async (paid) => {
-          if (paid) return router.push(`/bookings/${upi.code}`);
+          if (paid) return router.push(`/bookings/${upi.code}?new=1`);
           // If the payment went through but its reply was lost on the way, the table is booked: show it.
           const { confirmed } = await releaseBooking(upi.code).catch(() => ({ confirmed: false }));
-          if (confirmed) return router.push(`/bookings/${upi.code}`);
+          if (confirmed) return router.push(`/bookings/${upi.code}?new=1`);
           setUpi(null);
           setPayError("Payment cancelled, so your table isn't booked yet. Try again, or choose to pay at the restaurant.");
         }}

@@ -28,7 +28,7 @@ export default async function RestaurantsPage({ searchParams }: { searchParams: 
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 md:py-10">
+    <div className="mx-auto max-w-7xl overflow-x-clip px-4 pb-6 sm:px-6 md:py-10">
       {/* Phones: pinned search, filters and quick chips */}
       <div className="sticky top-16 z-30 -mx-4 border-b border-black/5 bg-cream/95 px-4 pt-3 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:hidden">
         <div className="flex gap-2">
@@ -107,7 +107,7 @@ export default async function RestaurantsPage({ searchParams }: { searchParams: 
 
       {results.length ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 md:mt-10 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-          {results.map((r) => <RestaurantCard key={r.id} r={r} open={open[r.id]} />)}
+          {results.map((r, i) => <RestaurantCard key={r.id} r={r} open={open[r.id]} deal={i} />)}
         </div>
       ) : (
         <div className="mt-20 flex flex-col items-center text-center">

@@ -265,7 +265,7 @@ export async function createBooking(_: FormState, fd: FormData): Promise<FormSta
   }
   after(() => sendBookingConfirmation(booking.code));
   revalidatePath("/bookings");
-  redirect(`/bookings/${booking.code}`);
+  redirect(`/bookings/${booking.code}?new=1`);
 }
 
 /**
@@ -315,7 +315,7 @@ export async function submitUtr(code: string, utr: string): Promise<FormState> {
   }
   after(() => sendBookingConfirmation(code));
   revalidatePath("/bookings");
-  redirect(`/bookings/${code}`);
+  redirect(`/bookings/${code}?new=1`);
 }
 
 /**

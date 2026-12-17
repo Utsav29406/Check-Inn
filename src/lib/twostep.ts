@@ -19,7 +19,8 @@ import { requestSummary } from "./limits";
  */
 
 export type Kind = "user" | "admin";
-export type Stage = "email" | "totp" | "setup";
+/** "passed": a customer entered the right code; /verify/finish signs them in once the success animation has played. */
+export type Stage = "email" | "totp" | "setup" | "passed";
 
 export interface Pending {
   kind: Kind;
@@ -35,6 +36,8 @@ export interface Pending {
   sendFailed?: boolean;
   /** No alert for a brand-new account (signup). */
   quiet?: boolean;
+  /** For stage "passed": which code was entered, so the page behind the success screen stays the same. */
+  via?: "email" | "totp";
 }
 
 const PENDING_MINUTES = 10;

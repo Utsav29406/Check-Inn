@@ -31,9 +31,10 @@ import {
   updatePending,
   verifyPath,
   type Kind,
+  type Pending,
 } from "@/lib/twostep";
 
-export type CodeState = { error?: string; success?: string; expired?: boolean; backupCodes?: string[]; done?: string } | undefined;
+export type CodeState = { error?: string; success?: string; expired?: boolean; backupCodes?: string[]; done?: string; passed?: boolean } | undefined;
 export type SetupState = { error?: string; qr?: string; key?: string } | undefined;
 
 const code = (fd: FormData) => String(fd.get("code") ?? "").trim().slice(0, 20);
@@ -53,9 +54,16 @@ async function qrFor(secretB32: string, email: string, admin: boolean) {
 
 // ---------- The code step of signing in ----------
 
+/** A customer's code was right: the page plays its success screen, then /verify/finish signs them in. */
+async function pass(p: Pending, via: "email" | "totp"): Promise<CodeState> {
+  await updatePending({ ...p, stage: "passed", via, codeId: undefined });
+  return { passed: true };
+}
+
 async function verify(kind: Kind, fd: FormData): Promise<CodeState> {
   const p = await getPending(kind);
   if (!p) return EXPIRED;
+  if (p.stage === "passed") return { passed: true };
   const input = code(fd);
   if (!input) return { error: "Please enter the code." };
 
@@ -63,7 +71,7 @@ async function verify(kind: Kind, fd: FormData): Promise<CodeState> {
     const r = p.codeId ? await checkEmailCode(kind, p.id, p.codeId, input) : "used";
     if (r === "wrong") return { error: WRONG };
     if (r === "used") return { error: `This code has expired or was tried too many times. Tap "Send a new code".` };
-    if (kind === "user") redirect(await finishSignIn(p, { remember: true }));
+    if (kind === "user") return pass(p, "email");
     // An admin without the app: email confirmed, now set the app up.
     await startSetup("admin");
     await updatePending({ ...p, stage: "setup", codeId: undefined });
@@ -74,7 +82,8 @@ async function verify(kind: Kind, fd: FormData): Promise<CodeState> {
     const r = await checkSecondFactor(kind, p.id, input);
     if (r === "locked") return { error: LOCKED };
     if (r === "wrong") return { error: WRONG };
-    redirect(await finishSignIn(p, { remember: kind === "user" }));
+    if (kind === "user") return pass(p, "totp");
+    redirect(await finishSignIn(p, { remember: false }));
   }
 
   // stage "setup" (admins): the first code from the newly scanned app turns it on and the backup codes are shown once.
