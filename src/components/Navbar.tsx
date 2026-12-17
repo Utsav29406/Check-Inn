@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, LogOut } from "lucide-react";
+import { Crown, LogOut, UserRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/actions";
 import { Logo } from "./Logo";
@@ -31,10 +31,10 @@ export async function Navbar({ festive = false }: { festive?: boolean }) {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="flex items-center gap-1.5 text-sm font-medium">
-                {member && <Crown className="h-4 w-4 text-gold-500" />}
+              <Link href="/account" title="Your profile" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition hover:bg-sand hover:text-brand-600">
+                {member ? <Crown className="h-4 w-4 text-gold-500" /> : <UserRound className="h-4 w-4 text-brand-600" />}
                 Hi, {user.name.split(" ")[0]}
-              </span>
+              </Link>
               <form action={logout}>
                 <button className="flex items-center gap-1 rounded-full px-3 py-2 text-sm text-muted hover:bg-sand hover:text-ink" title="Sign out">
                   <LogOut className="h-4 w-4" />
