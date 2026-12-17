@@ -133,20 +133,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               </button>
             </form>
           </Reveal>
-          <Reveal delay={400}>
-            <dl className="mt-14 grid max-w-2xl grid-cols-3 gap-6">
-              {[
-                ["500+", "Partner restaurants"],
-                ["1.2L+", "Happy diners"],
-                ["25%", "Max flat discount"],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <dt className="font-display text-3xl font-bold text-gold-300 sm:text-4xl">{n}</dt>
-                  <dd className="mt-1 text-sm text-white/60">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
         </div>
       </section>
 
