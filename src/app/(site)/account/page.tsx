@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, ChevronRight, Crown, Download, Gift, LogOut, Store } from "lucide-react";
+import { CalendarDays, ChevronRight, Crown, Download, Gift, LogOut, ShieldCheck, Store } from "lucide-react";
 import { InstallAppButton } from "@/components/InstallApp";
 import { getCurrentUser } from "@/lib/auth";
 import { PLANS } from "@/lib/constants";
 import { fmtDate, nowInIndia } from "@/lib/time";
 import { logout } from "@/app/actions";
+import { hasAuthenticator } from "@/lib/twostep";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Profile | CheckInn" };
@@ -15,6 +16,7 @@ export default async function AccountPage() {
   if (!user) redirect("/login?next=/account");
   const plan = PLANS.find((p) => p.tier === user.membership_tier);
   const active = plan && user.membership_expires && user.membership_expires >= nowInIndia().date;
+  const appOn = await hasAuthenticator("user", user.id);
 
   return (
     <div className="mx-auto max-w-xl px-4 pt-6 pb-8 sm:px-6 md:py-12">
@@ -48,6 +50,9 @@ export default async function AccountPage() {
         <Row href="/bookings" icon={<CalendarDays className="h-5 w-5" />}>My bookings</Row>
         <Row href="/offers" icon={<Gift className="h-5 w-5" />}>Offers &amp; scratch cards</Row>
         <Row href="/membership" icon={<Crown className="h-5 w-5" />}>CheckInn Club</Row>
+        <Row href="/account/security" icon={<ShieldCheck className="h-5 w-5" />} badge={appOn ? "App on" : "Email code"}>
+          Two-step sign-in
+        </Row>
         <Row href="/partner" icon={<Store className="h-5 w-5" />}>Partner with us</Row>
         <InstallAppButton className="flex w-full items-center gap-3 px-4 py-4 text-left font-medium">
           <span className="text-brand-600">
@@ -67,11 +72,12 @@ export default async function AccountPage() {
   );
 }
 
-function Row({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
+function Row({ href, icon, badge, children }: { href: string; icon: React.ReactNode; badge?: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="flex items-center gap-3 px-4 py-4 font-medium">
       <span className="text-brand-600">{icon}</span>
       <span className="flex-1">{children}</span>
+      {badge && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">{badge}</span>}
       <ChevronRight className="h-4 w-4 text-muted" />
     </Link>
   );

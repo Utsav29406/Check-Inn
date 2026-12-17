@@ -1,9 +1,7 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createSession, safeNext, setWelcome } from "@/lib/auth";
-import { query } from "@/lib/db";
-import { sendSignInAlert } from "@/lib/email";
-import { requestSummary } from "@/lib/limits";
+import { safeNext } from "@/lib/auth";
+import { beginSignIn } from "@/lib/twostep";
 import { OAUTH_COOKIE, callbackUrl, exchangeCode, findOrCreateGoogleUser, googleConfig, requestOrigin } from "@/lib/google";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +26,7 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   if (!stored || !code || url.searchParams.get("state") !== stored.state) return fail("google");
 
+  let to: string;
   try {
     const profile = await exchangeCode({
       ...config,
@@ -36,15 +35,11 @@ export async function GET(req: Request) {
       redirectUri: callbackUrl(origin),
     });
     const userId = await findOrCreateGoogleUser(profile);
-    await createSession(userId);
-    // Sign-in alert to the account's email (the user's own address, which may differ from the Google one if linked).
-    const [u] = await query<{ name: string; email: string }>("SELECT name, email FROM users WHERE id = $1", [userId]);
-    if (u) await setWelcome("google", u.name);
-    const where = await requestSummary();
-    if (u) after(() => sendSignInAlert({ to: u.email, name: u.name, method: "Continue with Google", ...where }));
+    // Straight in on a remembered device; otherwise on to the code step (lib/twostep.ts).
+    to = await beginSignIn({ kind: "user", id: userId, method: "Continue with Google", welcome: "google", next: safeNext(stored.next) });
   } catch (e) {
     console.error("Google sign-in failed:", e);
     return fail("google");
   }
-  return NextResponse.redirect(new URL(safeNext(stored.next), origin));
+  return NextResponse.redirect(new URL(to, origin));
 }

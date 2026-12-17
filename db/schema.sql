@@ -236,3 +236,22 @@ CREATE INDEX IF NOT EXISTS membership_payments_status ON membership_payments (st
 ALTER TABLE membership_payments ADD COLUMN IF NOT EXISTS ref VARCHAR(60);
 -- Table fees paid with CheckInn Pay (the demo gateway) keep its reference here.
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_ref VARCHAR(60);
+
+-- Two-step sign-in (December 2026). An authenticator app (TOTP): the secret, encrypted with a key from AUTH_SECRET; the
+-- last time step used, so a code can't be used twice; and HMACs of the unused one-time backup codes.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret VARCHAR(200);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_last_step BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS backup_codes TEXT[];
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS totp_secret VARCHAR(200);
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS totp_last_step BIGINT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS backup_codes TEXT[];
+-- Codes emailed for signing in on a new device ('user:12' or 'admin:3'); rows older than a day are cleared.
+CREATE TABLE IF NOT EXISTS login_codes (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  account    VARCHAR(30) NOT NULL,
+  code_hash  VARCHAR(64) NOT NULL,
+  tries      INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  used_at    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS login_codes_account ON login_codes (account, created_at DESC);

@@ -355,6 +355,64 @@ export function sendSignInAlert(a: { to: string; name: string; admin?: boolean; 
   });
 }
 
+/**
+ * The 6-digit code for signing in on a new device. Unlike the other notices this throws when sending fails,
+ * so the sign-in page can say the code didn't go out.
+ */
+export async function sendLoginCode(a: { to: string; name: string; code: string; admin: boolean; minutes: number; device: string; place: string }) {
+  if (!emailEnabled()) throw new Error("Email isn't set up");
+  const font = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
+  const first = a.name.split(" ")[0];
+  const spaced = `${a.code.slice(0, 3)} ${a.code.slice(3)}`;
+  const what = a.admin ? "the CheckInn admin panel" : "CheckInn";
+  await transport().sendMail({
+    from: { name: "CheckInn", address: process.env.GMAIL_USER! },
+    to: { name: a.name, address: a.to },
+    subject: `${a.code} is your CheckInn sign-in code`,
+    text: [
+      `Hi ${first},`,
+      "",
+      `Your code to sign in to ${what}: ${spaced}`,
+      "",
+      `It works for ${a.minutes} minutes. Requested from ${a.device}, ${a.place} (approximate).`,
+      "",
+      "Didn't try to sign in? Someone may know your password: don't share this code, and change your password.",
+      "",
+      "CheckInn",
+    ].join("\n"),
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Your sign-in code</title></head>
+<body style="margin:0;padding:0;background:#efeadf">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#efeadf"><tr><td align="center" style="padding:24px 12px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:480px;background:#ffffff;border-radius:18px">
+      <tr><td bgcolor="#12493b" style="background:#12493b;padding:22px 28px;border-radius:18px 18px 0 0">
+        <p style="margin:0;color:#e9dcb8;font-family:${font};font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600">CheckInn</p>
+        <h1 style="margin:8px 0 0;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700">Your sign-in code</h1>
+      </td></tr>
+      <tr><td style="padding:24px 28px 6px;color:#121614;font-family:${font};font-size:15px;line-height:22px">Hi ${esc(first)},<br><br>Enter this code to sign in to ${esc(what)}:</td></tr>
+      <tr><td align="center" style="padding:14px 28px"><div style="display:inline-block;padding:14px 26px;border-radius:14px;background:#edf4f1;color:#0b372c;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:8px">${esc(spaced)}</div></td></tr>
+      <tr><td style="padding:6px 28px 4px;color:#646a66;font-family:${font};font-size:13px;line-height:20px">It works for ${a.minutes} minutes. Requested from ${esc(a.device)}, ${esc(a.place)} (approximate).</td></tr>
+      <tr><td style="padding:14px 28px 26px;color:#646a66;font-family:${font};font-size:13px;line-height:20px">Didn't try to sign in? Someone may know your password. Don't share this code with anyone, and change your password.</td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`,
+  });
+}
+
+/** Tells the account owner their authenticator app was turned on or off. */
+export function sendAuthenticatorChanged(a: { to: string; name: string; on: boolean; admin?: boolean; device: string; place: string; ip: string }) {
+  return sendNotice({
+    to: a.to,
+    name: a.name,
+    subject: a.on ? "Authenticator app turned on for your CheckInn account" : "Authenticator app turned off for your CheckInn account",
+    heading: a.on ? "Authenticator app on" : "Authenticator app off",
+    intro: a.on
+      ? "From now on, signing in on a new device needs a code from your authenticator app."
+      : "Your authenticator app is no longer needed to sign in. New devices will get a code by email instead.",
+    rows: [["When", `${whenNow()} (India time)`], ["Device", a.device], ["Where", `${a.place} (approximate)`], ["IP address", a.ip]],
+    note: "If this was you, there's nothing to do. If not, change your password straight away and reply to this email so we can help.",
+  });
+}
+
 /** Tells the account owner that sign-in was paused after repeated wrong passwords. */
 export function sendLockoutAlert(a: { to: string; name: string; admin?: boolean; minutes: number; device: string; place: string; ip: string }) {
   return sendNotice({

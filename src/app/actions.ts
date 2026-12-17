@@ -7,11 +7,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db, query, transaction } from "@/lib/db";
-import { createSession, destroySession, setWelcome, getCurrentUser, safeNext, validBookingToken } from "@/lib/auth";
+import { destroySession, getCurrentUser, safeNext, validBookingToken } from "@/lib/auth";
+import { beginSignIn } from "@/lib/twostep";
 import { HOLDS_SEAT, PAYMENT_HOLD_MINUTES, buildSlots } from "@/lib/restaurants";
 import { upiDemo, upiEnabled, upiId, upiLink } from "@/lib/payments";
 import { TEST, UPI_APPS, upiPayLink, cardBrand, cardDeclined, cardProblem, digits, upiDeclined, upiValid } from "@/lib/checkinnpay";
-import { sendBookingConfirmation, sendCancellationEmails, sendListingReceived, sendLockoutAlert, sendMembershipDecision, sendMembershipPaymentReceived, sendSignInAlert } from "@/lib/email";
+import { sendBookingConfirmation, sendCancellationEmails, sendListingReceived, sendLockoutAlert, sendMembershipDecision, sendMembershipPaymentReceived } from "@/lib/email";
 import { BOOKING_LIMIT, LOGIN_LIMIT, clearAttempts, clientIp, forgetLatestAttempt, onceADay, recentAttempts, recordAttempt, requestSummary } from "@/lib/limits";
 import { CITIES, PLANS, memberExtraDiscount } from "@/lib/constants";
 import { parseLocation, savePhoto } from "@/lib/images";
@@ -60,9 +61,8 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
     [name, email, phone || null, hash],
   );
   if (!user) return { error: "An account with this email already exists. Try signing in." };
-  await createSession(user.id);
-  await setWelcome("signup", name);
-  redirect(safeNext(str(fd, "next")));
+  // A new account confirms its email with a code (it's a new device too), then this browser is remembered.
+  redirect(await beginSignIn({ kind: "user", id: user.id, method: "Sign up", welcome: "signup", next: safeNext(str(fd, "next")), quiet: true }));
 }
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
@@ -88,11 +88,8 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
     return { error: "Incorrect email or password. If you signed up with Google, use Continue with Google." };
   }
   await Promise.all([clearAttempts("login", email), forgetLatestAttempt("login-ip", ip)]);
-  await createSession(user.id);
-  await setWelcome("signin", user.name);
-  const req = await requestSummary();
-  after(() => sendSignInAlert({ to: email, name: user.name, method: "Email and password", ...req }));
-  redirect(safeNext(str(fd, "next")));
+  // On a new device this asks for a code first (see lib/twostep.ts).
+  redirect(await beginSignIn({ kind: "user", id: user.id, method: "Email and password", welcome: "signin", next: safeNext(str(fd, "next")) }));
 }
 
 /**
@@ -109,21 +106,15 @@ export async function googleButtonSignIn(credential: string, next: string): Prom
     console.error("Google button sign-in failed:", e);
     return { error: "Google sign-in didn't work. Please try again, or use your email instead." };
   }
+  let to: string;
   try {
     const userId = await findOrCreateGoogleUser(profile);
-    await createSession(userId);
-    // Sign-in alert to the account's email (the user's own address, which may differ from the Google one if linked).
-    const [u] = await query<{ name: string; email: string }>("SELECT name, email FROM users WHERE id = $1", [userId]);
-    if (u) {
-      await setWelcome("google", u.name);
-      const where = await requestSummary();
-      after(() => sendSignInAlert({ to: u.email, name: u.name, method: "Continue with Google", ...where }));
-    }
+    to = await beginSignIn({ kind: "user", id: userId, method: "Continue with Google", welcome: "google", next: safeNext(next) });
   } catch (e) {
     console.error("Google button sign-in failed:", e);
     return { error: "Google sign-in didn't work. Please try again, or use your email instead." };
   }
-  redirect(safeNext(next));
+  redirect(to);
 }
 
 export async function logout() {

@@ -4,7 +4,7 @@ import { fmtDate } from "@/lib/time";
 import { ActionForm, Field, field } from "@/components/admin/ActionForm";
 import { Card, PageHeader, smallBtn } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { addAdmin, removeAdmin, setPartnerStatus, updateAdmin } from "../../actions";
+import { addAdmin, removeAdmin, resetAdminAuthenticator, setPartnerStatus, updateAdmin } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export default async function AdminUsers() {
     query<{ id: number; restaurant_name: string; contact_name: string; phone: string; email: string; city: string; message: string | null; status: string; created_at: string }>(
       "SELECT *, created_at::date::text AS created_at FROM partner_requests ORDER BY (status = 'new') DESC, id DESC LIMIT 200",
     ),
-    query<{ id: number; name: string; email: string; created_at: string }>("SELECT id, name, email, created_at::date::text AS created_at FROM admins ORDER BY id"),
+    query<{ id: number; name: string; email: string; created_at: string; has_app: boolean }>("SELECT id, name, email, created_at::date::text AS created_at, totp_secret IS NOT NULL AS has_app FROM admins ORDER BY id"),
   ]);
 
   return (
@@ -98,6 +98,9 @@ export default async function AdminUsers() {
                     <span>
                       <b>{a.name}</b> <span className="text-muted">· {a.email} · since {fmtDate(a.created_at)}</span>
                       {a.id === me.id && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600">You</span>}
+                      <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${a.has_app ? "bg-brand-50 text-brand-600" : "bg-gold-300/40 text-gold-600"}`}>
+                        {a.has_app ? "Authenticator on" : "Sets up app at next sign-in"}
+                      </span>
                     </span>
                     <span className={`${smallBtn} border border-black/10 group-open:bg-sand`}>Edit</span>
                   </summary>
@@ -110,6 +113,17 @@ export default async function AdminUsers() {
                         <input name="password" type="password" minLength={10} autoComplete="new-password" className={field} />
                       </Field>
                     </ActionForm>
+                    {a.id !== me.id && a.has_app && (
+                      <form action={resetAdminAuthenticator} className="mt-3">
+                        <input type="hidden" name="id" value={a.id} />
+                        <ConfirmButton
+                          message={`Reset ${a.name}'s authenticator app? They'll confirm an emailed code and set the app up again at their next sign-in. Use this if they lost their phone.`}
+                          className={`${smallBtn} border border-black/10`}
+                        >
+                          Reset authenticator (lost phone)
+                        </ConfirmButton>
+                      </form>
+                    )}
                     {a.id !== me.id && (
                       <form action={removeAdmin} className="mt-3">
                         <input type="hidden" name="id" value={a.id} />

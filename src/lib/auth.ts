@@ -69,6 +69,8 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
+    // Only a real session: the two-step sign-in's tokens (signed with the same key) carry a typ and no uid.
+    if (payload.typ !== undefined || typeof payload.uid !== "number") return null;
     const [user] = await query<User>(
       `SELECT id, name, email, phone, membership_tier, membership_expires FROM users
        WHERE id = $1 AND (sessions_valid_after IS NULL OR $2 >= floor(extract(epoch FROM sessions_valid_after)) - 5)`,

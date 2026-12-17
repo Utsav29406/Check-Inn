@@ -7,16 +7,16 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db, query, transaction } from "@/lib/db";
 import { adminCount, createAdminSession, destroyAdminSession, requireAdmin } from "@/lib/admin";
+import { beginSignIn } from "@/lib/twostep";
 import { buildSlots, getRestaurant } from "@/lib/restaurants";
 import { CITIES } from "@/lib/constants";
 import { isRealDate, nowInIndia } from "@/lib/time";
-import { emailEnabled, sendBookingReminder, sendCancellationEmails, sendListingDecision, sendLockoutAlert, sendMembershipDecision, sendSignInAlert, sendTestConfirmation } from "@/lib/email";
+import { emailEnabled, sendBookingReminder, sendCancellationEmails, sendListingDecision, sendLockoutAlert, sendMembershipDecision, sendTestConfirmation } from "@/lib/email";
 import { awardScratchCard } from "@/lib/offers";
 import { LOGIN_LIMIT, clearAttempts, clientIp, forgetLatestAttempt, onceADay, recentAttempts, recordAttempt, requestSummary } from "@/lib/limits";
 import type { FormState } from "@/app/actions";
 import type { Listing, Restaurant } from "@/lib/types";
 import { feeForPrice, parseLocation, savePhoto } from "@/lib/images";
-import { setWelcome } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { PREVIEW_COOKIE } from "@/lib/festival";
 
@@ -47,11 +47,8 @@ export async function adminLogin(_: FormState, fd: FormData): Promise<FormState>
     return { error: "Incorrect email or password." };
   }
   await Promise.all([clearAttempts("admin-login", email), forgetLatestAttempt("admin-login-ip", ip)]);
-  await createAdminSession(admin.id);
-  await setWelcome("admin", admin.name);
-  const req = await requestSummary();
-  after(() => sendSignInAlert({ to: email, name: admin.name, admin: true, method: "Email and password", ...req }));
-  redirect("/admin");
+  // Admins always need an authenticator code; one without the app confirms an emailed code and sets it up (lib/twostep.ts).
+  redirect(await beginSignIn({ kind: "admin", id: admin.id, method: "Email and password", welcome: "admin", next: "/admin" }));
 }
 
 export async function adminLogout() {
@@ -72,8 +69,8 @@ export async function setupFirstAdmin(_: FormState, fd: FormData): Promise<FormS
   if (!codeMatches(str(fd, "code"))) return { error: "That setup code isn't right." };
   const created = await insertAdmin(fd);
   if ("error" in created) return created;
-  await createAdminSession(created.id);
-  redirect("/admin");
+  // The first admin sets up the authenticator app straight away, like every admin.
+  redirect(await beginSignIn({ kind: "admin", id: created.id, method: "First admin setup", welcome: "admin", next: "/admin", quiet: true }));
 }
 
 async function insertAdmin(fd: FormData): Promise<{ id: number } | { error: string }> {
@@ -128,6 +125,15 @@ export async function removeAdmin(fd: FormData) {
   const id = Number(fd.get("id"));
   // Never lock everyone out: you can't remove yourself, so at least one admin always remains.
   if (id !== me.id) await query("DELETE FROM admins WHERE id = $1", [id]);
+  revalidatePath("/admin/users");
+}
+
+/** For an admin who lost their phone: they confirm an emailed code and set the app up again at their next sign-in. */
+export async function resetAdminAuthenticator(fd: FormData) {
+  const me = await requireAdmin();
+  const id = Number(fd.get("id"));
+  // Your own app can only be changed by another admin, so a stolen session can't swap it.
+  if (id !== me.id) await query("UPDATE admins SET totp_secret = NULL, totp_last_step = NULL, backup_codes = NULL, sessions_valid_after = now() WHERE id = $1", [id]);
   revalidatePath("/admin/users");
 }
 
