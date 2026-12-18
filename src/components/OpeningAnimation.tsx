@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * The opening animation, once per visit: the logo builds up piece by piece, the name settles in, then a gold ring
- * sweeps outwards as the cover fades onto the page (which has loaded underneath). A tap skips it.
+ * The opening animation, once per visit ("the table is set"): a plate drops onto the dark table, the fork and knife
+ * slide in either side and a green tick appears on the plate, the name rises in letter by letter, then the plate
+ * floods out to fill the screen in the page's cream and the cover fades onto the page (which has loaded underneath).
+ * A tap skips it.
  *
  * Every piece is its own element and only moves by transform and opacity, which the browser runs off the main thread,
- * so the animation stays smooth while the page's scripts load (stroke drawing and masks stall on busy phones).
+ * so the animation stays smooth while the page's scripts load. The tick is "drawn" by a plate-coloured strip sliding
+ * off it, not by animating the stroke, for the same reason.
  */
 export function OpeningAnimation() {
   const [done, setDone] = useState(false);
@@ -17,7 +20,7 @@ export function OpeningAnimation() {
   useEffect(() => {
     if (document.documentElement.dataset.opening === "off") return setDone(true);
     // Fallback in case animationend never fires (a background tab, say).
-    const t = setTimeout(() => setDone(true), 3500);
+    const t = setTimeout(() => setDone(true), 4000);
     return () => clearTimeout(t);
   }, []);
 
@@ -28,7 +31,7 @@ export function OpeningAnimation() {
       className={`opening ${skipping ? "opening-skip" : ""}`}
       aria-hidden="true"
       onClick={() => {
-        // Let the page go back to cream straight away instead of after the usual 1.45s.
+        // Let the page go back to cream straight away instead of waiting for the flood.
         document.documentElement.dataset.opening = "done";
         setSkipping(true);
       }}
@@ -36,28 +39,35 @@ export function OpeningAnimation() {
         if (e.target === ref.current) setDone(true);
       }}
     >
+      <div className="opening-glow" />
+      <div className="opening-flood" />
       <div className="opening-mark">
-        <div className="opening-logo-wrap">
-          <div className="opening-burst" />
-          <div className="opening-logo">
-            <svg viewBox="0 0 48 48" className="opening-ring">
-              <circle cx="24" cy="24" r="23" />
+        <div className="opening-setting">
+          <div className="opening-plate">
+            <svg viewBox="0 0 100 100" className="opening-tick">
+              <path d="M33 52l11 11 23-25" />
             </svg>
-            <svg viewBox="0 0 48 48" className="opening-dome">
-              <path d="M11 33a13 13 0 0 1 26 0z" />
-              <circle cx="24" cy="18.8" r="1.7" />
-            </svg>
-            <svg viewBox="0 0 48 48" className="opening-check">
-              <path d="M18 27.5l4 4 8-8.5" />
-            </svg>
-            <svg viewBox="0 0 48 48" className="opening-plate">
-              <rect x="8" y="33" width="32" height="3" rx="1.5" />
-            </svg>
+            <span className="opening-wipe" />
           </div>
+          <svg viewBox="0 0 22 110" className="opening-cut opening-fork">
+            <path d="M5 4v30M11 4v30M17 4v30M5 34q6 10 12 0M11 40v66" />
+          </svg>
+          <svg viewBox="0 0 22 110" className="opening-cut opening-knife">
+            <path d="M11 106V50M11 50C4 40 5 14 15 4v46z" />
+          </svg>
         </div>
         <div className="opening-text">
           <p className="opening-word font-display">
-            Check<span>Inn</span>
+            {[..."Check"].map((c, i) => (
+              <span key={i} style={{ "--i": i } as React.CSSProperties}>
+                {c}
+              </span>
+            ))}
+            {[..."Inn"].map((c, i) => (
+              <span key={i + 5} className="opening-inn" style={{ "--i": i + 5 } as React.CSSProperties}>
+                {c}
+              </span>
+            ))}
           </p>
           <p className="opening-tag">Book the finest tables</p>
         </div>

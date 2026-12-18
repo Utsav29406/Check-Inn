@@ -158,66 +158,93 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* ---------- Opening animation (once per visit, see OpeningAnimation.tsx) ----------
-   Only transform and opacity animate, on HTML boxes (each logo piece is its own <svg>), so the compositor runs it all:
-   nothing re-lays out, and it doesn't freeze while the page's scripts load. */
+/* ---------- Opening animation (once per visit, see OpeningAnimation.tsx): "the table is set" ----------
+   Only transform and opacity animate, on HTML boxes (each piece is its own element), so the compositor runs it all:
+   nothing re-lays out, and it doesn't freeze while the page's scripts load.
+   Timeline: plate drops 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s. */
 .opening {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
-  background: radial-gradient(110% 80% at 50% 45%, #0b3a2e 0%, var(--color-brand-900) 70%);
-  animation: opening-reveal 0.6s cubic-bezier(0.55, 0, 0.75, 0.2) 1.45s both;
+  background: radial-gradient(120% 80% at 50% 42%, #0d4536 0%, var(--color-brand-900) 68%);
+  animation: opening-reveal 0.25s ease 2.35s both;
 }
 html[data-opening="off"] .opening { display: none; }
-/* Dark from the very first paint, so the cream page never blinks before the cover; cream again under the cover's fade. */
-html[data-opening="on"] body { animation: opening-ground 1.45s steps(1, end) both; }
+/* Dark from the very first paint, so the cream page never blinks before the cover; cream again once the flood covers it. */
+html[data-opening="on"] body { animation: opening-ground 2s steps(1, end) both; }
 @keyframes opening-ground { from { background-color: var(--color-brand-900); } }
 .opening-skip { animation: opening-reveal 0.25s ease-out both; }
-.opening-mark, .opening-text { display: grid; justify-items: center; gap: 14px; }
-/* The logo and the name leave just before the ring sweeps out from the logo's centre. */
-.opening-logo, .opening-text { animation: opening-out 0.3s ease-in 1.2s both; }
-.opening-logo, .opening-text, .opening-logo > svg, .opening-word, .opening-tag, .opening-burst { will-change: transform, opacity; }
-.opening-logo-wrap, .opening-logo { position: relative; width: 76px; height: 76px; }
-.opening-logo > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.opening-ring circle { fill: none; stroke: var(--color-gold-400); stroke-width: 1.6; }
-.opening-ring { animation: opening-ring 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 0.05s both; }
-.opening-dome path { fill: var(--color-gold-400); opacity: 0.4; }
-.opening-dome circle { fill: #e9dcb8; }
-.opening-dome { animation: opening-drop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) 0.4s both; }
-.opening-check path { fill: none; stroke: #e9dcb8; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.opening-check { transform-origin: 50% 57%; animation: opening-tick 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.65s both; }
-.opening-plate rect { fill: #e9dcb8; }
-.opening-plate { animation: opening-grow 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) 0.3s both; }
-.opening-word {
-  margin: 0; font-size: 2.4rem; font-weight: 700; line-height: 1; color: #fff;
-  animation: opening-settle 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+.opening-mark, .opening-text { position: relative; display: grid; justify-items: center; }
+.opening-setting, .opening-plate, .opening-cut, .opening-wipe, .opening-word span, .opening-tag, .opening-flood, .opening-glow {
+  will-change: transform, opacity;
 }
-.opening-word span { font-style: italic; color: var(--color-gold-400); }
+/* A warm pool of light on the table. */
+.opening-glow {
+  position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -210px 0 0 -160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 191, 138, 0.26), transparent 65%);
+  animation: opening-fade-in 0.8s ease 0.4s both;
+}
+.opening-setting { position: relative; width: 120px; height: 120px; }
+.opening-plate {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--color-cream);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 9px #efe8d8, inset 0 0 0 10.5px var(--color-gold-400);
+  animation:
+    opening-drop 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s both,
+    opening-swell 0.5s cubic-bezier(0.7, 0, 0.3, 1) 1.85s forwards,
+    opening-leave 0.2s ease 2.15s forwards;
+}
+.opening-tick { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening-tick path {
+  fill: none; stroke: var(--color-brand-500); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+}
+/* A plate-coloured strip over the tick slides off to the right, so the tick appears left to right as if drawn. */
+.opening-wipe {
+  position: absolute; top: 25%; bottom: 25%; left: 28%; width: 46%; background: var(--color-cream);
+  transform-origin: 100% 50%; animation: opening-wipe 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.75s both;
+}
+.opening-cut { position: absolute; top: 50%; width: 22px; height: 110px; margin-top: -55px; overflow: visible; }
+.opening-cut path { fill: none; stroke: var(--color-gold-300); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.opening-knife path { fill: var(--color-gold-300); }
+.opening-fork { left: -36px; --from: -40px; }
+.opening-knife { right: -36px; --from: 40px; }
+.opening-cut { animation: opening-slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both, opening-leave 0.25s ease 1.75s forwards; }
+.opening-text { margin-top: 22px; animation: opening-leave 0.25s ease 1.75s forwards; }
+.opening-word { margin: 0; display: flex; font-size: 2.4rem; font-weight: 700; line-height: 1; color: #fff; }
+.opening-word span {
+  display: inline-block; animation: opening-letter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(1s + var(--i) * 45ms);
+}
+.opening-word .opening-inn { font-style: italic; color: var(--color-gold-400); }
 .opening-tag {
-  margin: 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; color: #e9dcb8;
-  animation: opening-fade-in 0.5s ease-out 0.8s both;
+  margin: 12px 0 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--color-gold-300); animation: opening-fade-in 0.5s ease-out 1.45s both;
 }
-/* The ring that sweeps out: drawn at full size and scaled up from the logo's size, so it stays crisp. */
-.opening-burst {
+/* The plate becomes the page: a cream disc drawn at full size (so it stays crisp), scaled up from behind the plate;
+   the plate itself fades into it, so the cover fades from plain cream onto the page. */
+.opening-flood {
   position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax;
-  border-radius: 50%; border: 1.6vmax solid var(--color-gold-400); opacity: 0;
-  animation: opening-burst 0.75s cubic-bezier(0.3, 0, 0.2, 1) 1.25s both;
+  border-radius: 50%; background: var(--color-cream); opacity: 0;
+  animation: opening-flood 0.6s cubic-bezier(0.7, 0, 0.3, 1) 1.85s both;
 }
+/* The flood grows from the plate's centre, which sits above the middle of the screen (the name is below it). */
+.opening-flood { top: calc(50% - 42px); }
 @media (min-width: 768px) {
-  .opening-logo-wrap, .opening-logo { width: 92px; height: 92px; }
+  .opening-setting { width: 140px; height: 140px; }
+  .opening-cut { height: 128px; margin-top: -64px; width: 26px; }
+  .opening-fork { left: -42px; } .opening-knife { right: -42px; }
   .opening-word { font-size: 3.25rem; }
   .opening-tag { font-size: 0.8rem; }
+  .opening-flood { top: calc(50% - 50px); }
 }
-@keyframes opening-ring { from { opacity: 0; transform: scale(0.55) rotate(-140deg); } }
-@keyframes opening-drop { from { opacity: 0; transform: translateY(-14%); } }
-@keyframes opening-tick { from { opacity: 0; transform: scale(0.4); } }
-@keyframes opening-grow { from { opacity: 0; transform: scaleX(0.2); } }
-@keyframes opening-settle { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes opening-drop { from { opacity: 0; transform: translateY(-60px) scale(1.25); } }
+@keyframes opening-swell { to { transform: scale(1.4); } }
+@keyframes opening-wipe { to { transform: translateX(110%); } }
+@keyframes opening-slide { from { opacity: 0; transform: translateX(var(--from)); } }
+@keyframes opening-leave { to { opacity: 0; } }
+@keyframes opening-letter { from { opacity: 0; transform: translateY(16px); } }
 @keyframes opening-fade-in { from { opacity: 0; } }
-@keyframes opening-out { to { opacity: 0; transform: scale(0.92); } }
-@keyframes opening-burst {
-  0% { opacity: 0; transform: scale(0.035); }
-  6% { opacity: 1; }
-  70% { opacity: 0.85; }
-  100% { opacity: 0; transform: scale(1); }
+@keyframes opening-flood {
+  0% { opacity: 0; transform: scale(0.02); }
+  1% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes opening-reveal { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
