@@ -3,6 +3,8 @@
 /* Phone designs per platform: <html data-os> is set by lib/platform before the page paints. */
 @custom-variant ios (&:where([data-os="ios"] *));
 @custom-variant android (&:where([data-os="android"] *));
+/* The installed iPhone app (home-screen icon), set by lib/opening. */
+@custom-variant iosapp (&:where([data-ios-app] *));
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -38,6 +40,11 @@ body {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Installed iPhone app: iOS colours the strip behind the clock from the page background as the app opens and keeps it,
+   so the background is the opening's dark green, the top bar is dark green to match, and the content sits on cream. */
+html[data-ios-app] body { background: var(--color-brand-900); }
+html[data-ios-app] main { background: var(--color-cream); }
 
 /* On phones, body text uses the phone's own font: San Francisco on iPhones, Roboto on Android. Headings keep Playfair. */
 @media (max-width: 767px) {
@@ -165,9 +172,9 @@ body {
    (public/splash), so opening the app goes launch image → plate → animation with no blank screen in between.
    Timeline: plate settles 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s.
    iPhones (iOS 26) colour the strip behind the clock from the page's background and from fixed elements at the top,
-   chosen as the app opens and kept until it's reopened. So the page background stays cream throughout, and the cover
-   sits at the top of the page (absolute, one screen tall, scrolling locked while it shows) instead of being fixed:
-   otherwise the strip stays dark green after the opening. */
+   chosen as the app opens and kept until it's reopened. The cover sits at the top of the page (absolute, one screen
+   tall, scrolling locked while it shows) instead of being fixed, so in the browser the strip stays cream; the installed
+   iPhone app has a dark green background and top bar instead (see html[data-ios-app] above). */
 .opening {
   position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh;
   z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
@@ -239,20 +246,6 @@ html[data-opening="on"] { overflow: hidden; }
   .opening-tag { font-size: 0.8rem; }
   .opening-flood { top: calc(50% - 50px); }
 }
-/* The installed iPhone app's cream version (see lib/opening.ts): same pieces in the brand green on the page's cream, so
-   the strip behind the clock (cream, chosen by iOS as the app opens) matches throughout. */
-html[data-opening-theme="light"] .opening { background: radial-gradient(120% 80% at 50% 42%, #fff 0%, var(--color-cream) 68%); }
-html[data-opening-theme="light"] .opening-glow { background: radial-gradient(circle, rgba(29, 102, 80, 0.12), transparent 65%); }
-html[data-opening-theme="light"] .opening-plate {
-  background: #fff;
-  box-shadow: 0 10px 28px rgba(18, 73, 59, 0.18), inset 0 0 0 9px #f4efe3, inset 0 0 0 10.5px var(--color-gold-400);
-}
-html[data-opening-theme="light"] .opening-wipe { background: #fff; }
-html[data-opening-theme="light"] .opening-cut path { stroke: var(--color-brand-500); }
-html[data-opening-theme="light"] .opening-knife path { fill: var(--color-brand-500); }
-html[data-opening-theme="light"] .opening-word { color: var(--color-brand-600); }
-html[data-opening-theme="light"] .opening-word .opening-inn { color: var(--color-gold-500); }
-html[data-opening-theme="light"] .opening-tag { color: var(--color-brand-500); }
 @keyframes opening-present { 45% { transform: scale(1.08); } }
 @keyframes opening-swell { to { transform: scale(1.4); } }
 @keyframes opening-wipe { to { transform: scaleX(0); } }

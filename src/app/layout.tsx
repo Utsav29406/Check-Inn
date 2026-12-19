@@ -11,7 +11,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 
 /**
  * iPhone launch images for the installed app: iOS shows one while the app starts (a blank screen otherwise). Each is the
- * opening animation's first frame in its iPhone-app cream version (the plate on cream) at that iPhone's size, so the launch image runs straight
+ * opening animation's first frame (the plate on dark green) at that iPhone's size, so the launch image runs straight
  * into the animation. [CSS width, CSS height, pixel ratio]; the files are public/splash/iphone-{w}x{h}@{r}x.png.
  * Remake them if the opening's first frame changes.
  */

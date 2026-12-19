@@ -7,7 +7,8 @@ const PLAYED = "checkinn_opening";
  * starts on the same dark green as the phone's launch screen, so the two run on as one opening. The CSS uses it to start
  * the page dark under the animation, and to hide the animation entirely on repeat visits.
  *
- * The installed iPhone app gets the cream version (data-opening-theme="light"): iOS colours the strip behind the clock
- * once, as the app opens, so a dark opening would leave either a cream strip over it or a green strip over the page.
+ * The installed iPhone app is marked data-ios-app: iOS colours the strip behind the clock once, as the app opens, from
+ * the page background, and keeps it. So there the page background is dark green (the opening's colour) and the top bar
+ * is dark green too, so the strip reads as part of the bar after the opening (see globals.css).
  */
-export const openingScript = `(function(){var d=document.documentElement;if(location.pathname.indexOf("/admin")===0){d.dataset.opening="off";return}if(navigator.standalone===true)d.dataset.openingTheme="light";try{if(sessionStorage.getItem("${PLAYED}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.opening="off"}else{sessionStorage.setItem("${PLAYED}","1");d.dataset.opening="on"}}catch(e){d.dataset.opening="off"}})()`;
+export const openingScript = `(function(){var d=document.documentElement;if(location.pathname.indexOf("/admin")===0){d.dataset.opening="off";return}if(navigator.standalone===true)d.dataset.iosApp="";try{if(sessionStorage.getItem("${PLAYED}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.opening="off"}else{sessionStorage.setItem("${PLAYED}","1");d.dataset.opening="on"}}catch(e){d.dataset.opening="off"}})()`;

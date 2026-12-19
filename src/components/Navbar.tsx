@@ -18,7 +18,8 @@ export async function Navbar({ festive = false }: { festive?: boolean }) {
   const user = await getCurrentUser();
   const member = user && user.membership_tier !== "none";
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 backdrop-blur-md">
+    // In the installed iPhone app the bar is dark green, matching the strip behind the clock (see globals.css).
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 backdrop-blur-md iosapp:border-white/5 iosapp:bg-brand-900">
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <div className="hidden items-center gap-5 md:flex lg:gap-8">
@@ -52,7 +53,7 @@ export async function Navbar({ festive = false }: { festive?: boolean }) {
             </>
           )}
         </div>
-        <Link href="/membership" className="flex items-center gap-1.5 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-600 md:hidden">
+        <Link href="/membership" className="flex items-center gap-1.5 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-600 md:hidden iosapp:bg-white/10 iosapp:text-gold-300">
           <Crown className="h-4 w-4" /> Club
         </Link>
       </nav>
