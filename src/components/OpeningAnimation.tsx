@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * The opening animation, once per visit ("the table is set"): a plate drops onto the dark table, the fork and knife
+ * The opening animation, once per visit ("the table is set"): a plate sits on the dark table (from the first frame, as
+ * on the iPhone launch image) and lifts slightly as if presented, the fork and knife
  * slide in either side and a green tick appears on the plate, the name rises in letter by letter, then the plate
  * floods out to fill the screen in the page's cream and the cover fades onto the page (which has loaded underneath).
  * A tap skips it.
@@ -20,7 +21,7 @@ export function OpeningAnimation() {
   useEffect(() => {
     if (document.documentElement.dataset.opening === "off") return setDone(true);
     // Fallback in case animationend never fires (a background tab, say).
-    const t = setTimeout(() => setDone(true), 3000);
+    const t = setTimeout(() => setDone(true), 4000);
     return () => clearTimeout(t);
   }, []);
 
