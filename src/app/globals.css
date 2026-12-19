@@ -167,7 +167,8 @@ body {
    iPhones (iOS 26) colour the strip behind the clock from the page's background and from fixed elements at the top,
    chosen as the app opens and kept until it's reopened. The cover sits at the top of the page (absolute, one screen
    tall, scrolling locked while it shows) instead of being fixed, so the strip stays cream throughout and never green
-   over the page. In the installed iPhone app it is cream above the green opening too. */
+   over the page. The installed iPhone app has no strip: the page runs up behind the clock (layout.tsx), so the opening
+   fills the whole screen. */
 .opening {
   position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh;
   z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;

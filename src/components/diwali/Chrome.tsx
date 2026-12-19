@@ -11,7 +11,7 @@ export const countdown = (f: Festival) => {
 /** The strip above the top bar while the Diwali theme is on. */
 export function DiwaliBanner({ festival }: { festival: Festival }) {
   return (
-    <Link href="/offers" className="block border-b border-gold-400/30 bg-brand-900 text-gold-300">
+    <Link href="/offers" className="block border-b border-gold-400/30 bg-brand-900 pt-[env(safe-area-inset-top)] text-gold-300">
       <span className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-[13px] sm:px-6">
         <Diya className="-mt-1 h-6 w-6 shrink-0" />
         <b className="shrink-0 font-semibold text-white">{countdown(festival)}</b>

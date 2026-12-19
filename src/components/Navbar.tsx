@@ -18,7 +18,8 @@ export async function Navbar({ festive = false }: { festive?: boolean }) {
   const user = await getCurrentUser();
   const member = user && user.membership_tier !== "none";
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 backdrop-blur-md">
+    // pt: in the installed iPhone app the page runs up behind the clock, so the bar reaches up behind it (0 elsewhere).
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <div className="hidden items-center gap-5 md:flex lg:gap-8">
