@@ -161,15 +161,16 @@ body {
 /* ---------- Opening animation (once per visit, see OpeningAnimation.tsx): "the table is set" ----------
    Only transform and opacity animate, on HTML boxes (each piece is its own element), so the compositor runs it all:
    nothing re-lays out, and it doesn't freeze while the page's scripts load.
-   Timeline: plate drops 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s. */
+   Timeline (about 1.5s in all, kept short so opening the app doesn't feel slow):
+   plate drops 0s · cutlery 0.2s · tick 0.4s · name 0.45s · flood 1.0s · cover fades 1.35s. */
 .opening {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
   background: radial-gradient(120% 80% at 50% 42%, #0d4536 0%, var(--color-brand-900) 68%);
-  animation: opening-reveal 0.25s ease 2.35s both;
+  animation: opening-reveal 0.2s ease 1.35s both;
 }
 html[data-opening="off"] .opening { display: none; }
 /* Dark from the very first paint, so the cream page never blinks before the cover; cream again once the flood covers it. */
-html[data-opening="on"] body { animation: opening-ground 2s steps(1, end) both; }
+html[data-opening="on"] body { animation: opening-ground 1.1s steps(1, end) both; }
 @keyframes opening-ground { from { background-color: var(--color-brand-900); } }
 .opening-skip { animation: opening-reveal 0.25s ease-out both; }
 .opening-mark, .opening-text { position: relative; display: grid; justify-items: center; }
@@ -180,16 +181,16 @@ html[data-opening="on"] body { animation: opening-ground 2s steps(1, end) both; 
 .opening-glow {
   position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -210px 0 0 -160px; border-radius: 50%;
   background: radial-gradient(circle, rgba(214, 191, 138, 0.26), transparent 65%);
-  animation: opening-fade-in 0.8s ease 0.4s both;
+  animation: opening-fade-in 0.5s ease 0.2s both;
 }
 .opening-setting { position: relative; width: 120px; height: 120px; }
 .opening-plate {
   position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--color-cream);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 9px #efe8d8, inset 0 0 0 10.5px var(--color-gold-400);
   animation:
-    opening-drop 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s both,
-    opening-swell 0.5s cubic-bezier(0.7, 0, 0.3, 1) 1.85s forwards,
-    opening-leave 0.2s ease 2.15s forwards;
+    opening-drop 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both,
+    opening-swell 0.4s cubic-bezier(0.7, 0, 0.3, 1) 1s forwards,
+    opening-leave 0.15s ease 1.2s forwards;
 }
 .opening-tick { position: absolute; inset: 0; width: 100%; height: 100%; }
 .opening-tick path {
@@ -198,31 +199,31 @@ html[data-opening="on"] body { animation: opening-ground 2s steps(1, end) both; 
 /* A plate-coloured strip over the tick slides off to the right, so the tick appears left to right as if drawn. */
 .opening-wipe {
   position: absolute; top: 25%; bottom: 25%; left: 28%; width: 46%; background: var(--color-cream);
-  transform-origin: 100% 50%; animation: opening-wipe 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.75s both;
+  transform-origin: 100% 50%; animation: opening-wipe 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) 0.4s both;
 }
 .opening-cut { position: absolute; top: 50%; width: 22px; height: 110px; margin-top: -55px; overflow: visible; }
 .opening-cut path { fill: none; stroke: var(--color-gold-300); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .opening-knife path { fill: var(--color-gold-300); }
 .opening-fork { left: -36px; --from: -40px; }
 .opening-knife { right: -36px; --from: 40px; }
-.opening-cut { animation: opening-slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both, opening-leave 0.25s ease 1.75s forwards; }
-.opening-text { margin-top: 22px; animation: opening-leave 0.25s ease 1.75s forwards; }
+.opening-cut { animation: opening-slide 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both, opening-leave 0.2s ease 0.95s forwards; }
+.opening-text { margin-top: 22px; animation: opening-leave 0.2s ease 0.95s forwards; }
 .opening-word { margin: 0; display: flex; font-size: 2.4rem; font-weight: 700; line-height: 1; color: #fff; }
 .opening-word span {
-  display: inline-block; animation: opening-letter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(1s + var(--i) * 45ms);
+  display: inline-block; animation: opening-letter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.45s + var(--i) * 30ms);
 }
 .opening-word .opening-inn { font-style: italic; color: var(--color-gold-400); }
 .opening-tag {
   margin: 12px 0 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase;
-  color: var(--color-gold-300); animation: opening-fade-in 0.5s ease-out 1.45s both;
+  color: var(--color-gold-300); animation: opening-fade-in 0.35s ease-out 0.7s both;
 }
 /* The plate becomes the page: a cream disc drawn at full size (so it stays crisp), scaled up from behind the plate;
    the plate itself fades into it, so the cover fades from plain cream onto the page. */
 .opening-flood {
   position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax;
   border-radius: 50%; background: var(--color-cream); opacity: 0;
-  animation: opening-flood 0.6s cubic-bezier(0.7, 0, 0.3, 1) 1.85s both;
+  animation: opening-flood 0.45s cubic-bezier(0.7, 0, 0.3, 1) 1s both;
 }
 /* The flood grows from the plate's centre, which sits above the middle of the screen (the name is below it). */
 .opening-flood { top: calc(50% - 42px); }

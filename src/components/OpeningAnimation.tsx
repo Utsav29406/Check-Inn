@@ -20,7 +20,7 @@ export function OpeningAnimation() {
   useEffect(() => {
     if (document.documentElement.dataset.opening === "off") return setDone(true);
     // Fallback in case animationend never fires (a background tab, say).
-    const t = setTimeout(() => setDone(true), 4000);
+    const t = setTimeout(() => setDone(true), 3000);
     return () => clearTimeout(t);
   }, []);
 
