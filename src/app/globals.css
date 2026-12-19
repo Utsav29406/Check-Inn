@@ -163,16 +163,19 @@ body {
    nothing re-lays out, and it doesn't freeze while the page's scripts load.
    The plate is on screen from the very first frame (no fade-in), in the same place as on the iPhone launch images
    (public/splash), so opening the app goes launch image → plate → animation with no blank screen in between.
-   Timeline: plate settles 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s. */
+   Timeline: plate settles 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s.
+   iPhones (iOS 26) colour the strip behind the clock from the page's background and from fixed elements at the top,
+   chosen as the app opens and kept until it's reopened. So the page background stays cream throughout, and the cover
+   sits at the top of the page (absolute, one screen tall, scrolling locked while it shows) instead of being fixed:
+   otherwise the strip stays dark green after the opening. */
 .opening {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh;
+  z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
   background: radial-gradient(120% 80% at 50% 42%, #0d4536 0%, var(--color-brand-900) 68%);
   animation: opening-reveal 0.25s ease 2.35s both;
 }
 html[data-opening="off"] .opening { display: none; }
-/* Dark from the very first paint, so the cream page never blinks before the cover; cream again once the flood covers it. */
-html[data-opening="on"] body { animation: opening-ground 2s steps(1, end) both; }
-@keyframes opening-ground { from { background-color: var(--color-brand-900); } }
+html[data-opening="on"] { overflow: hidden; }
 .opening-skip { animation: opening-reveal 0.25s ease-out both; }
 .opening-mark, .opening-text { position: relative; display: grid; justify-items: center; }
 .opening-setting, .opening-plate, .opening-cut, .opening-wipe, .opening-word span, .opening-tag, .opening-flood, .opening-glow {

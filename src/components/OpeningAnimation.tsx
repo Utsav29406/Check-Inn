@@ -21,9 +21,15 @@ export function OpeningAnimation() {
   useEffect(() => {
     if (document.documentElement.dataset.opening === "off") return setDone(true);
     // Fallback in case animationend never fires (a background tab, say).
-    const t = setTimeout(() => setDone(true), 4000);
+    const t = setTimeout(finish, 4000);
     return () => clearTimeout(t);
   }, []);
+
+  // Scrolling is locked while the cover shows (globals.css): unlock it as the cover goes.
+  function finish() {
+    document.documentElement.dataset.opening = "done";
+    setDone(true);
+  }
 
   if (done) return null;
   return (
@@ -32,12 +38,12 @@ export function OpeningAnimation() {
       className={`opening ${skipping ? "opening-skip" : ""}`}
       aria-hidden="true"
       onClick={() => {
-        // Let the page go back to cream straight away instead of waiting for the flood.
+        // Unlock scrolling straight away; the cover fades out quickly.
         document.documentElement.dataset.opening = "done";
         setSkipping(true);
       }}
       onAnimationEnd={(e) => {
-        if (e.target === ref.current) setDone(true);
+        if (e.target === ref.current) finish();
       }}
     >
       <div className="opening-glow" />
