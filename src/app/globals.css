@@ -200,7 +200,7 @@ html[data-opening="on"] { overflow: hidden; }
 .opening-tick path {
   fill: none; stroke: var(--color-brand-500); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
 }
-/* A plate-coloured strip over the tick slides off to the right, so the tick appears left to right as if drawn. */
+/* A plate-coloured strip over the tick shrinks away to the right, so the tick appears left to right as if drawn. */
 .opening-wipe {
   position: absolute; top: 25%; bottom: 25%; left: 28%; width: 46%; background: var(--color-cream);
   transform-origin: 100% 50%; animation: opening-wipe 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.75s both;
@@ -239,9 +239,23 @@ html[data-opening="on"] { overflow: hidden; }
   .opening-tag { font-size: 0.8rem; }
   .opening-flood { top: calc(50% - 50px); }
 }
+/* The installed iPhone app's cream version (see lib/opening.ts): same pieces in the brand green on the page's cream, so
+   the strip behind the clock (cream, chosen by iOS as the app opens) matches throughout. */
+html[data-opening-theme="light"] .opening { background: radial-gradient(120% 80% at 50% 42%, #fff 0%, var(--color-cream) 68%); }
+html[data-opening-theme="light"] .opening-glow { background: radial-gradient(circle, rgba(29, 102, 80, 0.12), transparent 65%); }
+html[data-opening-theme="light"] .opening-plate {
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(18, 73, 59, 0.18), inset 0 0 0 9px #f4efe3, inset 0 0 0 10.5px var(--color-gold-400);
+}
+html[data-opening-theme="light"] .opening-wipe { background: #fff; }
+html[data-opening-theme="light"] .opening-cut path { stroke: var(--color-brand-500); }
+html[data-opening-theme="light"] .opening-knife path { fill: var(--color-brand-500); }
+html[data-opening-theme="light"] .opening-word { color: var(--color-brand-600); }
+html[data-opening-theme="light"] .opening-word .opening-inn { color: var(--color-gold-500); }
+html[data-opening-theme="light"] .opening-tag { color: var(--color-brand-500); }
 @keyframes opening-present { 45% { transform: scale(1.08); } }
 @keyframes opening-swell { to { transform: scale(1.4); } }
-@keyframes opening-wipe { to { transform: translateX(110%); } }
+@keyframes opening-wipe { to { transform: scaleX(0); } }
 @keyframes opening-slide { from { opacity: 0; transform: translateX(var(--from)); } }
 @keyframes opening-leave { to { opacity: 0; } }
 @keyframes opening-letter { from { opacity: 0; transform: translateY(16px); } }
