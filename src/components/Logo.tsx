@@ -25,7 +25,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="CheckInn home">
       <LogoMark />
-      <span className={`font-display text-2xl font-bold tracking-tight ${light ? "text-white" : "text-ink iosapp:text-white"}`}>
+      <span className={`font-display text-2xl font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
         Check<span className="text-gold-500 italic">Inn</span>
       </span>
     </Link>

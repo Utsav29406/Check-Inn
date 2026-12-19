@@ -30,7 +30,7 @@ export default async function RestaurantsPage({ searchParams }: { searchParams: 
   return (
     <div className="mx-auto max-w-7xl overflow-x-clip px-4 pb-6 sm:px-6 md:py-10">
       {/* Phones: pinned search, filters and quick chips */}
-      <div className="sticky top-16 z-30 iosapp:top-[calc(4rem+env(safe-area-inset-top))] -mx-4 border-b border-black/5 bg-cream/95 px-4 pt-3 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:hidden">
+      <div className="sticky top-16 z-30 -mx-4 border-b border-black/5 bg-cream/95 px-4 pt-3 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:hidden">
         <div className="flex gap-2">
           <form action="/restaurants" className="flex flex-1 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
             {(["city", "cuisine", "sort", "price", "food"] as const).map((k) => sp[k] && <input key={k} type="hidden" name={k} value={sp[k]} />)}
