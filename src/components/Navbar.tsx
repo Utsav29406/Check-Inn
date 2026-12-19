@@ -18,8 +18,9 @@ export async function Navbar({ festive = false }: { festive?: boolean }) {
   const user = await getCurrentUser();
   const member = user && user.membership_tier !== "none";
   return (
-    // In the installed iPhone app the bar is dark green, matching the strip behind the clock (see globals.css).
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 backdrop-blur-md iosapp:border-white/5 iosapp:bg-brand-900">
+    // In the installed iPhone app the page runs up behind the clock (black-translucent status bar), so the bar is dark green
+    // and reaches up behind the clock, which iOS draws in white.
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/85 backdrop-blur-md iosapp:border-white/5 iosapp:bg-brand-900 iosapp:pt-[env(safe-area-inset-top)]">
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <div className="hidden items-center gap-5 md:flex lg:gap-8">

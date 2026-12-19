@@ -11,7 +11,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 
 /**
  * iPhone launch images for the installed app: iOS shows one while the app starts (a blank screen otherwise). Each is the
- * opening animation's first frame (the plate on dark green) at that iPhone's size, so the launch image runs straight
+ * opening animation's first frame (the plate on dark green) at that iPhone's full screen size (the page runs behind the clock), so the launch image runs straight
  * into the animation. [CSS width, CSS height, pixel ratio]; the files are public/splash/iphone-{w}x{h}@{r}x.png.
  * Remake them if the opening's first frame changes.
  */
@@ -28,7 +28,9 @@ export const metadata: Metadata = {
   title: "CheckInn | Premium Restaurant Booking & Fine Dining Club",
   icons: { icon: "/favicon.svg", apple: "/apple-icon.png?v=2" },
   // Opened from the home screen on iPhones: full screen, named CheckInn (the icon is app/apple-icon.png, listed under icons).
-  appleWebApp: { capable: true, title: "CheckInn", statusBarStyle: "default", startupImage },
+  // black-translucent: the page runs up behind the clock (white), so the green opening and top bar fill it. iOS otherwise
+  // paints its own strip there, in a colour it picks as the app opens (cream over the green opening).
+  appleWebApp: { capable: true, title: "CheckInn", statusBarStyle: "black-translucent", startupImage },
   description: "Reserve tables at the finest restaurants, unlock flat discounts and join the CheckInn dining club.",
 };
 

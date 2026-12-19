@@ -41,8 +41,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Installed iPhone app: iOS colours the strip behind the clock from the page background as the app opens and keeps it,
-   so the background is the opening's dark green, the top bar is dark green to match, and the content sits on cream. */
+/* Installed iPhone app: the page runs up behind the clock (black-translucent status bar, white clock), so the top bar
+   is dark green and reaches up behind it (Navbar), like the opening. The background is dark green too, for the pull-down
+   bounce, and the content sits on cream. */
 html[data-ios-app] body { background: var(--color-brand-900); }
 html[data-ios-app] main { background: var(--color-cream); }
 
@@ -173,8 +174,8 @@ html[data-ios-app] main { background: var(--color-cream); }
    Timeline: plate settles 0.1s · cutlery 0.45s · tick 0.75s · name 1.0s · flood 1.85s · cover fades 2.35s.
    iPhones (iOS 26) colour the strip behind the clock from the page's background and from fixed elements at the top,
    chosen as the app opens and kept until it's reopened. The cover sits at the top of the page (absolute, one screen
-   tall, scrolling locked while it shows) instead of being fixed, so in the browser the strip stays cream; the installed
-   iPhone app has a dark green background and top bar instead (see html[data-ios-app] above). */
+   tall, scrolling locked while it shows) instead of being fixed, so in the browser the strip stays cream. The installed
+   iPhone app has no strip: the page, and so the opening, runs up behind the clock (see html[data-ios-app] above). */
 .opening {
   position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh;
   z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
